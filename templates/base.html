@@ -22,7 +22,7 @@
 
     <nav class="navbar">
         <div class="nav-inner">
-            <a href="{{ url_for('landing') }}" class="nav-brand">
+            <a href="{{ url_for('profile') if session.get('user_id') else url_for('landing') }}" class="nav-brand">
                 <span class="brand-icon">S</span>
                 <span class="brand-name">Spendly</span>
             </a>
@@ -33,7 +33,7 @@
                 </button>
                 <div class="nav-links">
                     {% if session.get('user_name') %}
-                        <span>{{ session['user_name'] }}</span>
+                        <a href="{{ url_for('profile') }}">{{ session['user_name'] }}</a>
                         <a href="{{ url_for('logout') }}" class="nav-cta">Sign out</a>
                     {% else %}
                         <a href="{{ url_for('login') }}">Sign in</a>

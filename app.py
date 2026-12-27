@@ -35,7 +35,7 @@ def landing():
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if session.get('user_id'):
-        return redirect(url_for('dashboard'))
+        return redirect(url_for('profile'))
 
     if request.method == "GET":
         return render_template("register.html")
@@ -80,7 +80,7 @@ def register():
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if session.get('user_id'):
-        return redirect(url_for('dashboard'))
+        return redirect(url_for('profile'))
 
     if request.method == "GET":
         return render_template("login.html")
@@ -102,7 +102,7 @@ def login():
 
     session['user_id'] = user['id']
     session['user_name'] = user['name']
-    return redirect(url_for('dashboard'))
+    return redirect(url_for('profile'))
 
 
 @app.route("/terms")
@@ -119,11 +119,6 @@ def privacy():
 # Placeholder routes — students will implement these                  #
 # ------------------------------------------------------------------ #
 
-@app.route("/dashboard")
-@login_required
-def dashboard():
-    return render_template("dashboard.html", name=session['user_name'])
-
 
 @app.route("/logout")
 def logout():
@@ -133,8 +128,43 @@ def logout():
 
 
 @app.route("/profile")
+@login_required
 def profile():
-    return "Profile page — coming in Step 4"
+    user = {
+        "name": "Priya Sharma",
+        "email": "priya@spendly.com",
+        "member_since": "2026-10-15",
+    }
+
+    stats = {
+        "total_spent": 18750,
+        "transaction_count": 24,
+        "top_category": "Food",
+    }
+
+    transactions = [
+        {"date": "2026-12-27", "description": "Grocery run — Big Bazaar", "category": "Food", "amount": 1850},
+        {"date": "2026-12-26", "description": "Uber to office", "category": "Transport", "amount": 320},
+        {"date": "2026-12-25", "description": "Electricity bill — December", "category": "Bills", "amount": 3200},
+        {"date": "2026-12-24", "description": "Netflix subscription", "category": "Entertainment", "amount": 649},
+        {"date": "2026-12-23", "description": "Pharmacy — cold medicine", "category": "Health", "amount": 475},
+    ]
+
+    categories = [
+        {"name": "Food", "total": 6400, "count": 8},
+        {"name": "Bills", "total": 5200, "count": 4},
+        {"name": "Transport", "total": 3100, "count": 6},
+        {"name": "Entertainment", "total": 2150, "count": 3},
+        {"name": "Health", "total": 1900, "count": 3},
+    ]
+
+    return render_template(
+        "profile.html",
+        user=user,
+        stats=stats,
+        transactions=transactions,
+        categories=categories,
+    )
 
 
 @app.route("/expenses/add")
