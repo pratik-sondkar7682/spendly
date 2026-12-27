@@ -1,59 +1,54 @@
-# Spec: Profile Page Design
+# Spec: Profile Page
 
 ## Overview
-The profile page lets logged-in users view and edit their account details (name, email, password). It replaces the current placeholder stub at `/profile` with a fully functional page that reads from and writes to the `users` table. This is Step 04 in the Spendly roadmap — the first page where users manage their own data outside of auth flows.
+This feature replaces the `/profile` stub with a fully designed profile page showing static, hardcoded data. The goal is to establish the complete UI layout — user info card, transaction history table, summary stats, and category breakdown — before any real database queries are wired up in Step 5. Building the UI first lets the team validate the design in isolation and ensures the templates are ready for the backend-connection step.
 
 ## Depends on
-- Step 01 — Database Setup (users table must exist)
-- Step 02 — Registration (user accounts must be creatable)
-- Step 03 — Login and Logout (session must be active to access profile)
+- Step 1: Database setup (schema must exist)
+- Step 2: Registration (user accounts must be creatable)
+- Step 3: Login + Logout (session must be set; `/profile` must be a protected route)
 
 ## Routes
-- `GET /profile` — render profile page with current user data — logged-in only
-- `POST /profile` — update name and/or email — logged-in only
-- `POST /profile/password` — change password (requires current password) — logged-in only
+- GET /profile — render the profile page — logged-in only (redirect to /login if not authenticated)
 
 ## Database changes
-No database changes. The existing `users` table (id, name, email, password_hash, created_at) already has all needed columns.
+No database changes. The existing `users` and `expenses` tables are sufficient.
 
 ## Templates
-- **Create:** `templates/profile.html` — profile page with two forms (details + password change)
-- **Modify:** `templates/base.html` — ensure navbar "Profile" link points to `/profile` (verify current state)
+- Create: `templates/profile.html` — full profile page extending `base.html`; contains four sections:
+  1. **User info card** — avatar initials, name, email, member-since date (all hardcoded)
+  2. **Summary stats row** — total spent, number of transactions, top category (hardcoded)
+  3. **Transaction history table** — list of recent expenses with date, description, category badge, amount (hardcoded rows)
+  4. **Category breakdown** — per-category totals displayed as a simple list or progress-bar rows (hardcoded)
 
 ## Files to change
-- `app.py` — replace `/profile` stub with GET/POST handlers; add `/profile/password` route
-- `templates/base.html` — update profile link in navbar if needed
+- `app.py` — replace the `/profile` stub with a real view function that:
+  - Redirects unauthenticated users to `/login`
+  - Passes hardcoded context variables to `profile.html`
 
 ## Files to create
-- `templates/profile.html` — profile page template
+- `templates/profile.html`
 
 ## New dependencies
 No new dependencies.
 
 ## Rules for implementation
-- No SQLAlchemy or ORMs — raw sqlite3 only
-- Parameterised queries only — no string interpolation in SQL
-- Passwords hashed with `werkzeug.security.generate_password_hash` / `check_password_hash`
-- Use CSS variables from `static/css/style.css` — never hardcode hex values
+- No SQLAlchemy or ORMs — use raw sqlite3 via `get_db()` if any DB call is ever needed
+- Parameterised queries only — never string-format SQL
+- Passwords hashed with werkzeug (no changes to auth in this step)
+- Use CSS variables — never hardcode hex values
 - All templates extend `base.html`
-- Profile page must be protected with `@login_required`
-- Email uniqueness must be enforced — reject update if new email already belongs to another user
-- Email format must be validated with the same regex used in registration
-- Current password must be verified before allowing password change
-- After updating name, update `session['user_name']` to reflect the change immediately
-- Flash messages for success/error feedback (same pattern as registration)
-- All monetary values displayed in INR (₹)
+- No inline styles
+- Authentication guard: check `session.get("user_id")`; if absent, `redirect(url_for("login"))`
+- All data passed to the template must be hardcoded Python dicts/lists in `app.py` — no DB queries in this step
+- Category badges must use a CSS class, not inline colour styles
 
 ## Definition of done
-- [ ] `GET /profile` renders profile page showing current user's name, email, and account creation date
-- [ ] `POST /profile` updates name and/or email in database when valid
-- [ ] Duplicate email rejected with error message when updating to an email already used by another user
-- [ ] Invalid email format rejected with error message
-- [ ] `POST /profile/password` changes password when current password is correct and new password meets requirements
-- [ ] Wrong current password rejected with error message
-- [ ] New password must be at least 8 characters (same rule as registration)
-- [ ] Session `user_name` updated immediately after name change
-- [ ] Profile page only accessible when logged in — redirects to `/login` otherwise
-- [ ] Navbar profile link navigates to `/profile` correctly
-- [ ] Flash messages display for all success and error states
-- [ ] Profile page extends `base.html` and uses CSS variables for all styling
+- [ ] Visiting `/profile` without being logged in redirects to `/login`
+- [ ] Visiting `/profile` while logged in returns HTTP 200
+- [ ] The page displays a user info card with a name and email
+- [ ] The page displays at least three summary stat values (e.g. total spent, transaction count, top category)
+- [ ] The page displays a transaction history table with at least three hardcoded rows
+- [ ] The page displays a category breakdown section with at least three categories
+- [ ] The navbar shows the logged-in state (username + logout link)
+- [ ] No hex colour values appear in `profile.html` — only CSS variables

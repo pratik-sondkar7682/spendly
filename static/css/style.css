@@ -721,6 +721,172 @@ button {
 }
 
 /* ------------------------------------------------------------------ */
+/* Profile card                                                        */
+/* ------------------------------------------------------------------ */
+
+.profile-card {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+    background: var(--surface-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: var(--space-6);
+    margin-bottom: var(--gap);
+    box-shadow: var(--shadow-card);
+}
+
+.profile-avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: var(--radius-pill);
+    background: var(--brand);
+    color: var(--text-inverse);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+.profile-name {
+    font-size: var(--fluid-title);
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.profile-email {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin: var(--space-1) 0 0;
+}
+
+.profile-meta {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    margin: var(--space-1) 0 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Data table                                                          */
+/* ------------------------------------------------------------------ */
+
+.table-wrap {
+    background: var(--surface-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    overflow-x: auto;
+    box-shadow: var(--shadow-card);
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+}
+
+.data-table th {
+    text-align: left;
+    padding: var(--space-3) var(--space-4);
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-soft);
+}
+
+.data-table td {
+    padding: var(--space-3) var(--space-4);
+    color: var(--text-primary);
+    border-bottom: 1px solid var(--border);
+}
+
+.data-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.data-table .text-right {
+    text-align: right;
+}
+
+.data-table .text-muted {
+    color: var(--text-muted);
+}
+
+/* ------------------------------------------------------------------ */
+/* Category badges                                                     */
+/* ------------------------------------------------------------------ */
+
+.category-badge {
+    display: inline-block;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-pill);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.category-food        { background: var(--success-light); color: var(--brand-dark); }
+.category-transport   { background: #eff6ff; color: #1e40af; }
+.category-bills       { background: var(--warning-light); color: #92400e; }
+.category-entertainment { background: #faf5ff; color: #7e22ce; }
+.category-health      { background: var(--danger-light); color: #991b1b; }
+.category-shopping    { background: #fdf2f8; color: #9d174d; }
+.category-other       { background: var(--surface-soft); color: var(--text-secondary); }
+
+/* ------------------------------------------------------------------ */
+/* Category breakdown                                                  */
+/* ------------------------------------------------------------------ */
+
+.category-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    background: var(--surface-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: var(--space-5);
+    box-shadow: var(--shadow-card);
+}
+
+.category-row-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-2);
+}
+
+.category-row-meta {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    flex: 1;
+}
+
+.category-row-total {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.category-bar-track {
+    height: 6px;
+    background: var(--surface-soft);
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+}
+
+.category-bar-fill {
+    height: 100%;
+    background: var(--brand);
+    border-radius: var(--radius-pill);
+    transition: width 0.6s ease;
+}
+
+/* ------------------------------------------------------------------ */
 /* Footer                                                              */
 /* ------------------------------------------------------------------ */
 

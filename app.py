@@ -35,7 +35,7 @@ def landing():
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if session.get('user_id'):
-        return redirect(url_for('dashboard'))
+        return redirect(url_for('profile'))
 
     if request.method == "GET":
         return render_template("register.html")
@@ -80,7 +80,7 @@ def register():
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if session.get('user_id'):
-        return redirect(url_for('dashboard'))
+        return redirect(url_for('profile'))
 
     if request.method == "GET":
         return render_template("login.html")
@@ -102,7 +102,7 @@ def login():
 
     session['user_id'] = user['id']
     session['user_name'] = user['name']
-    return redirect(url_for('dashboard'))
+    return redirect(url_for('profile'))
 
 
 @app.route("/terms")
@@ -119,11 +119,6 @@ def privacy():
 # Placeholder routes — students will implement these                  #
 # ------------------------------------------------------------------ #
 
-@app.route("/dashboard")
-@login_required
-def dashboard():
-    return render_template("dashboard.html", name=session['user_name'])
-
 
 @app.route("/logout")
 def logout():
@@ -132,98 +127,44 @@ def logout():
     return redirect(url_for('landing'))
 
 
-@app.route("/profile", methods=["GET", "POST"])
+@app.route("/profile")
 @login_required
 def profile():
-    db = get_db()
-    try:
-        user = db.execute(
-            "SELECT id, name, email, created_at FROM users WHERE id = ?",
-            (session['user_id'],),
-        ).fetchone()
-    finally:
-        db.close()
+    user = {
+        "name": "Priya Sharma",
+        "email": "priya@spendly.com",
+        "member_since": "2026-10-15",
+    }
 
-    if user is None:
-        session.clear()
-        flash("Account not found. Please sign in again.", "error")
-        return redirect(url_for('login'))
+    stats = {
+        "total_spent": 18750,
+        "transaction_count": 24,
+        "top_category": "Food",
+    }
 
-    if request.method == "GET":
-        return render_template("profile.html", user=user)
+    transactions = [
+        {"date": "2026-12-27", "description": "Grocery run — Big Bazaar", "category": "Food", "amount": 1850},
+        {"date": "2026-12-26", "description": "Uber to office", "category": "Transport", "amount": 320},
+        {"date": "2026-12-25", "description": "Electricity bill — December", "category": "Bills", "amount": 3200},
+        {"date": "2026-12-24", "description": "Netflix subscription", "category": "Entertainment", "amount": 649},
+        {"date": "2026-12-23", "description": "Pharmacy — cold medicine", "category": "Health", "amount": 475},
+    ]
 
-    name = request.form.get("name", "").strip()
-    email = request.form.get("email", "").strip()
+    categories = [
+        {"name": "Food", "total": 6400, "count": 8},
+        {"name": "Bills", "total": 5200, "count": 4},
+        {"name": "Transport", "total": 3100, "count": 6},
+        {"name": "Entertainment", "total": 2150, "count": 3},
+        {"name": "Health", "total": 1900, "count": 3},
+    ]
 
-    if not name:
-        return render_template("profile.html", user=user, error="Name is required.")
-
-    if not email:
-        return render_template("profile.html", user=user, error="Email is required.")
-
-    if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
-        return render_template("profile.html", user=user, error="Please enter a valid email address.")
-
-    db = get_db()
-    try:
-        db.execute(
-            "UPDATE users SET name = ?, email = ? WHERE id = ?",
-            (name, email, session['user_id']),
-        )
-        db.commit()
-    except sqlite3.IntegrityError:
-        return render_template("profile.html", user=user, error="That email is already in use by another account.")
-    finally:
-        db.close()
-
-    session['user_name'] = name
-    flash("Profile updated successfully.", "success")
-    return redirect(url_for('profile'))
-
-
-@app.route("/profile/password", methods=["POST"])
-@login_required
-def change_password():
-    db = get_db()
-    try:
-        user = db.execute(
-            "SELECT id, name, email, password_hash, created_at FROM users WHERE id = ?",
-            (session['user_id'],),
-        ).fetchone()
-    finally:
-        db.close()
-
-    if user is None:
-        session.clear()
-        flash("Account not found. Please sign in again.", "error")
-        return redirect(url_for('login'))
-
-    current_password = request.form.get("current_password", "")
-    new_password = request.form.get("new_password", "")
-    confirm_password = request.form.get("confirm_password", "")
-
-    if not check_password_hash(user["password_hash"], current_password):
-        return render_template("profile.html", user=user, password_error="Current password is incorrect.")
-
-    if len(new_password) < 8:
-        return render_template("profile.html", user=user, password_error="New password must be at least 8 characters.")
-
-    if new_password != confirm_password:
-        return render_template("profile.html", user=user, password_error="New passwords do not match.")
-
-    new_hash = generate_password_hash(new_password)
-    db = get_db()
-    try:
-        db.execute(
-            "UPDATE users SET password_hash = ? WHERE id = ?",
-            (new_hash, session['user_id']),
-        )
-        db.commit()
-    finally:
-        db.close()
-
-    flash("Password changed successfully.", "success")
-    return redirect(url_for('profile'))
+    return render_template(
+        "profile.html",
+        user=user,
+        stats=stats,
+        transactions=transactions,
+        categories=categories,
+    )
 
 
 @app.route("/expenses/add")
