@@ -132,9 +132,98 @@ def logout():
     return redirect(url_for('landing'))
 
 
-@app.route("/profile")
+@app.route("/profile", methods=["GET", "POST"])
+@login_required
 def profile():
-    return "Profile page — coming in Step 4"
+    db = get_db()
+    try:
+        user = db.execute(
+            "SELECT id, name, email, created_at FROM users WHERE id = ?",
+            (session['user_id'],),
+        ).fetchone()
+    finally:
+        db.close()
+
+    if user is None:
+        session.clear()
+        flash("Account not found. Please sign in again.", "error")
+        return redirect(url_for('login'))
+
+    if request.method == "GET":
+        return render_template("profile.html", user=user)
+
+    name = request.form.get("name", "").strip()
+    email = request.form.get("email", "").strip()
+
+    if not name:
+        return render_template("profile.html", user=user, error="Name is required.")
+
+    if not email:
+        return render_template("profile.html", user=user, error="Email is required.")
+
+    if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
+        return render_template("profile.html", user=user, error="Please enter a valid email address.")
+
+    db = get_db()
+    try:
+        db.execute(
+            "UPDATE users SET name = ?, email = ? WHERE id = ?",
+            (name, email, session['user_id']),
+        )
+        db.commit()
+    except sqlite3.IntegrityError:
+        return render_template("profile.html", user=user, error="That email is already in use by another account.")
+    finally:
+        db.close()
+
+    session['user_name'] = name
+    flash("Profile updated successfully.", "success")
+    return redirect(url_for('profile'))
+
+
+@app.route("/profile/password", methods=["POST"])
+@login_required
+def change_password():
+    db = get_db()
+    try:
+        user = db.execute(
+            "SELECT id, name, email, password_hash, created_at FROM users WHERE id = ?",
+            (session['user_id'],),
+        ).fetchone()
+    finally:
+        db.close()
+
+    if user is None:
+        session.clear()
+        flash("Account not found. Please sign in again.", "error")
+        return redirect(url_for('login'))
+
+    current_password = request.form.get("current_password", "")
+    new_password = request.form.get("new_password", "")
+    confirm_password = request.form.get("confirm_password", "")
+
+    if not check_password_hash(user["password_hash"], current_password):
+        return render_template("profile.html", user=user, password_error="Current password is incorrect.")
+
+    if len(new_password) < 8:
+        return render_template("profile.html", user=user, password_error="New password must be at least 8 characters.")
+
+    if new_password != confirm_password:
+        return render_template("profile.html", user=user, password_error="New passwords do not match.")
+
+    new_hash = generate_password_hash(new_password)
+    db = get_db()
+    try:
+        db.execute(
+            "UPDATE users SET password_hash = ? WHERE id = ?",
+            (new_hash, session['user_id']),
+        )
+        db.commit()
+    finally:
+        db.close()
+
+    flash("Password changed successfully.", "success")
+    return redirect(url_for('profile'))
 
 
 @app.route("/expenses/add")
