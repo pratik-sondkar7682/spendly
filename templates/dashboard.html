@@ -4,15 +4,54 @@
 
 {% block content %}
 
-<section class="auth-section">
-    <div class="auth-container">
+<section class="dashboard">
 
-        <div class="auth-header">
-            <h1 class="auth-title">Welcome, {{ name }}</h1>
-            <p class="auth-subtitle">Your expense overview will appear here</p>
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Welcome back, {{ name }}</h1>
+        <span class="dashboard-date">Your expense overview</span>
+    </div>
+
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-icon kpi-icon-green">₹</div>
+            <div class="kpi-label">Total spent</div>
+            <div class="kpi-value">₹0</div>
+            <div class="kpi-meta">This month</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon kpi-icon-blue">◎</div>
+            <div class="kpi-label">Budget left</div>
+            <div class="kpi-value">—</div>
+            <div class="kpi-meta">No budget set</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon kpi-icon-amber">#</div>
+            <div class="kpi-label">Transactions</div>
+            <div class="kpi-value">0</div>
+            <div class="kpi-meta">This month</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon kpi-icon-purple">◈</div>
+            <div class="kpi-label">Top category</div>
+            <div class="kpi-value">—</div>
+            <div class="kpi-meta">No data yet</div>
+        </div>
+    </div>
+
+    <div class="dashboard-section">
+        <div class="section-header">
+            <h2 class="section-title">Recent transactions</h2>
+            <a href="{{ url_for('add_expense') }}" class="btn-primary">+ Add expense</a>
         </div>
 
+        <div class="empty-state">
+            <div class="empty-icon">📝</div>
+            <p class="empty-title">No expenses yet</p>
+            <p class="empty-body">Start tracking your spending by adding your first expense.</p>
+            <a href="{{ url_for('add_expense') }}" class="btn-primary">Add your first expense</a>
+        </div>
     </div>
+
 </section>
 
 {% endblock %}
